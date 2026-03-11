@@ -1,0 +1,31 @@
+name: Farside BTC Daily Email
+
+on:
+  schedule:
+    # Ogni giorno alle 08:00 ora italiana (07:00 UTC in inverno, 06:00 UTC in estate)
+    # Modifica l'orario qui sotto se vuoi riceverla a un orario diverso
+    - cron: "0 7 * * *"
+  workflow_dispatch: # Permette di eseguirlo manualmente dalla UI di GitHub
+
+jobs:
+  send-farside-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Run Farside scraper
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: python farside_scraper.py
